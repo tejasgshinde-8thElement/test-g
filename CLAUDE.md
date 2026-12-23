@@ -29,6 +29,7 @@ It is a work tool used in long sessions with many results. It must be calm, fast
 - Only the user who ran a search can see it, its results and its website details. USER and ADMIN have the same abilities here.
 - Website reading respects robots.txt, is slow and polite, and never opens private or internal addresses, including after a redirect.
 - Users see short, friendly messages, never internal errors.
+- Every protected page calls `requireSession()` itself, and every server action uses `authActionClient`.
 
 ## Look and feel
 
