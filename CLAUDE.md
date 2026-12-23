@@ -30,6 +30,7 @@ It is a work tool used in long sessions with many results. It must be calm, fast
 - Website reading respects robots.txt, is slow and polite, and never opens private or internal addresses, including after a redirect.
 - Users see short, friendly messages, never internal errors.
 - Every protected page calls `requireSession()` itself, and every server action uses `authActionClient`.
+- Build every screen from [docs/wireframes/index.html](docs/wireframes/index.html): its layout, parts, states and wording. If a screen must differ, change the wireframe first. Product rules, limits and security still come from the approved stories.
 
 ## Look and feel
 

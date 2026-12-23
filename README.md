@@ -129,4 +129,5 @@ This order is documented and followed in the code; it is not enforced by a lint 
 
 - Read [CLAUDE.md](CLAUDE.md) first for what the app is for and the product rules that always apply.
 - Users only ever see short friendly error messages. Internal error details are logged on the server and never sent to the browser.
+- Build every screen from [docs/wireframes/index.html](docs/wireframes/index.html): its layout, parts, states and wording. If a screen must differ, change the wireframe first. Product rules, limits and security still come from the approved stories.
 - Not included yet: business search, Google Places, website details, AI sorting, images, background jobs, user management screens, password reset, deployment.
