@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { signInEmailSchema } from '@/lib/email';
 
 export const signInSchema = z.object({
-  email: z.email(),
+  email: signInEmailSchema,
   password: z.string().min(1),
 });
 

@@ -12,9 +12,10 @@ async function main(): Promise<void> {
 
   const prisma = new PrismaClient();
   try {
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      console.log(`Admin ${email} already existed – left unchanged`);
+    const existing = await prisma.$queryRaw<Array<{ id: string; email: string }>>`
+      SELECT id, email FROM "User" WHERE LOWER(email) = LOWER(${email}) LIMIT 1`;
+    if (existing[0]) {
+      console.log(`Admin ${existing[0].email} already existed – left unchanged`);
       return;
     }
     await prisma.user.create({
