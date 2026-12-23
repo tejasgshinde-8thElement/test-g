@@ -5,11 +5,11 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const variants = {
-  default: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
+  default: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
   outline: "border border-input bg-card text-foreground hover:bg-muted active:bg-muted",
   ghost: "text-foreground hover:bg-muted active:bg-muted",
   destructive:
-    "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80",
+    "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
 } as const;
 
 type ButtonProps = React.ComponentProps<"button"> & {
@@ -34,12 +34,19 @@ export function Button({
   );
 
   if (asChild) {
+    const unavailable = loading || disabled;
     return (
       <Slot
         className={classes}
         aria-busy={loading || undefined}
-        aria-disabled={loading || disabled || undefined}
+        aria-disabled={unavailable || undefined}
         {...props}
+        {...(unavailable
+          ? {
+              tabIndex: -1,
+              onClick: (event: React.MouseEvent<HTMLElement>) => event.preventDefault(),
+            }
+          : {})}
       >
         {children}
       </Slot>
