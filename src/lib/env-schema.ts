@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizedEmailSchema } from './email';
 
 export const runtimeEnvSchema = z.object({
   DATABASE_URL: z.url(),
@@ -10,7 +11,7 @@ export type RuntimeEnv = z.infer<typeof runtimeEnvSchema>;
 
 export const seedEnvSchema = z.object({
   DATABASE_URL: z.url(),
-  SEED_ADMIN_EMAIL: z.email(),
+  SEED_ADMIN_EMAIL: normalizedEmailSchema,
   SEED_ADMIN_PASSWORD: z.string().min(8),
 });
 

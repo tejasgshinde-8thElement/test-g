@@ -108,10 +108,15 @@ Every server action does these four steps, in this order:
 4. **Refresh the page.** After the service succeeds, call `revalidatePath(...)` (from `next/cache`) so the page shows the new data.
 
 ```ts
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { authActionClient } from '@/features/identity/server';
+
 export const renameThing = authActionClient
   .inputSchema(renameThingSchema)            // 2. validate input
   .action(async ({ parsedInput, ctx }) => {  // 1. access already checked by authActionClient
-    await renameThingService(ctx.userId, parsedInput); // 3. call a service
+    await renameThingService(ctx.session.user.id, parsedInput); // 3. call a service
     revalidatePath("/things");               // 4. refresh the page
   });
 ```
