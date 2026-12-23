@@ -28,7 +28,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex h-9 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:active:scale-[0.97] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex h-9 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:active:scale-[0.97] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     variants[variant],
     className,
   );
@@ -39,7 +39,6 @@ export function Button({
         className={classes}
         aria-busy={loading || undefined}
         aria-disabled={loading || disabled || undefined}
-        disabled={disabled || loading}
         {...props}
       >
         {children}

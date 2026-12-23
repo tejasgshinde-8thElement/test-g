@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { ThemeSync } from "@/components/ui/theme-sync";
 import { geist } from "@/lib/fonts";
 import { themeInitScript } from "@/lib/theme";
 
@@ -16,7 +17,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">{children}</body>
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+        <ThemeSync />
+        {children}
+      </body>
     </html>
   );
 }

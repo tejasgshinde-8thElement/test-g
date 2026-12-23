@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 
 import { applyThemeChoice, getThemeChoiceFromDocument, type ThemeChoice } from "@/lib/theme";
@@ -26,6 +26,7 @@ function getServerSnapshot(): ThemeChoice {
 }
 
 export function ThemeSwitch({ className }: { className?: string }) {
+  const name = useId();
   const choice = useSyncExternalStore(subscribe, getThemeChoiceFromDocument, getServerSnapshot);
 
   return (
@@ -43,7 +44,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
         >
           <input
             type="radio"
-            name="theme"
+            name={name}
             value={value}
             checked={choice === value}
             onChange={() => applyThemeChoice(value)}

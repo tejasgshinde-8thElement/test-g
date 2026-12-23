@@ -8,6 +8,22 @@ export function getThemeChoiceFromDocument(): ThemeChoice {
   return value === "light" || value === "dark" ? value : "system";
 }
 
+/** Re-applies the saved Light or Dark choice to <html>; anything else, or blocked storage, is System. */
+export function syncThemeFromStorage(): void {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    // Browser storage is blocked: fall back to System.
+  }
+  const root = document.documentElement;
+  if (saved === "light" || saved === "dark") {
+    root.setAttribute("data-theme", saved);
+  } else {
+    root.removeAttribute("data-theme");
+  }
+}
+
 /** Applies the choice right away and remembers it on this device. System removes both. */
 export function applyThemeChoice(choice: ThemeChoice): void {
   const root = document.documentElement;
