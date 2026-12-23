@@ -551,7 +551,7 @@
       });
     }
     head.push('Name', 'Address');
-    if (o.websiteColumn) head.push('Website details');
+    if (o.websiteColumn) head.push({ html: 'Website details', className: 'wf-col-website' });
     const body = rows.map((row, i) => {
       const cells = [];
       const isSelected = selected.indexOf(i) !== -1;

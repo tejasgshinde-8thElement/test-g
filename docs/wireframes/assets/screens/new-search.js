@@ -130,11 +130,9 @@
         const table = ui.table({ label: `Sample businesses from ${first}`, head: ['Name', 'Address'], rows: sampleRows(first) });
         const sampleNote = note('Sample: about 10 made-up names and addresses from the first chosen city, in a table that scrolls inside its own area on a narrow screen. The credit is the plain text "Google Maps" with a sample-data tag. There are no ratings, photos or website links. The line under the title is proposed wording.');
         const credit = `<div class="wf-row">${ui.googleCredit()}${ui.sampleDataTag('Sample data')}${sampleNote}</div>`;
-        const footer = `${ui.button('Continue', { go: 'estimate/estimate', icon: 'arrow-right' })}${note('Continue: moves to the estimate, where the user sets how many businesses to find in each city.')}`;
         return ui.card(`<div class="wf-stack">${table}${credit}</div>`, {
           title: `Sample from ${first}`,
           description: `${SAMPLE_SIZE} names and addresses to check the search. Nothing is saved.`,
-          footer,
         });
       }
       case 'no-businesses':

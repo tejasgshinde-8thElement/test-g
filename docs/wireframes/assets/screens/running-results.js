@@ -613,7 +613,7 @@
   function wholePage() {
     const stripPins = (html) => html.replace(/<span class="wf-pin"[^>]*>\d+<\/span>/g, '');
     const label = (text, n) => `<div class="wf-row"><h2 class="wf-h2">${esc(text)}</h2>${pin(n)}</div>`;
-    return frame(`<div class="wf-stack-lg" id="res-whole">
+    return (`<div class="wf-stack-lg" id="res-whole">
       ${pageHead('Whole page')}
       <section class="wf-stack-lg" aria-label="New search">${label('New search', 1)}${stripPins(WF.sections.newSearch())}</section>
       <section class="wf-stack-lg" aria-label="Estimate">${stripPins(WF.sections.estimate()).replace('</h2>', `${pin(2)}</h2>`)}</section>

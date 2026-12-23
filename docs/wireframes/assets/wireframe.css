@@ -1795,6 +1795,10 @@ html[data-pins="off"] .wf-canvas .wf-pin {
   gap: 6px 8px;
 }
 
+.wf-col-website {
+  min-width: 16rem;
+}
+
 .wf-wd-title {
   color: var(--primary);
   font-size: 12px;
