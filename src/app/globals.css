@@ -112,6 +112,70 @@
 
 @theme {
   --default-transition-duration: 150ms;
+
+  --animate-panel-in: panel-in 200ms ease-out;
+  --animate-panel-out: panel-out 150ms ease-in forwards;
+  --animate-backdrop-in: backdrop-in 200ms ease-out;
+  --animate-backdrop-out: backdrop-out 150ms ease-in forwards;
+  --animate-menu-in: menu-in 120ms ease-out;
+  --animate-menu-out: menu-out 100ms ease-in forwards;
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateX(-1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes panel-out {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-1.5rem);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes backdrop-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes menu-out {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
 }
 
 @layer base {
