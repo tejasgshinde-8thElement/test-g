@@ -16,7 +16,7 @@ export function AppShell({
       <TopBar accountMenu={accountMenu} />
       <div className="flex flex-1">
         <SideNav />
-        <main className="min-w-0 flex-1 p-4 sm:p-6">
+        <main tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none sm:p-6">
           <ContentFade>{children}</ContentFade>
         </main>
       </div>

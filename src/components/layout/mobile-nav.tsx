@@ -102,6 +102,7 @@ export function MobileNav() {
   };
 
   const onClose = () => {
+    if (dialogRef.current?.open) return;
     clearCloseTimeout();
     setState('closed');
     menuButtonRef.current?.focus();
