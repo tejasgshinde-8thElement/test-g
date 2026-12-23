@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { Alert } from '@/components/ui/alert';
@@ -46,7 +47,12 @@ export function SignInForm({ callbackUrl }: { callbackUrl?: string | null }) {
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
-      {message ? <Alert variant="destructive">{message}</Alert> : null}
+      {message ? (
+        <Alert variant="destructive" className="flex items-start gap-2">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>{message}</span>
+        </Alert>
+      ) : null}
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required />
@@ -61,7 +67,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl?: string | null }) {
           required
         />
       </div>
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button type="submit" className="w-full" loading={pending}>
         {pending ? 'Signing in…' : 'Sign in'}
       </Button>
     </form>
