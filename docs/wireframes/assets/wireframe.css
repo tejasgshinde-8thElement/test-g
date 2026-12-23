@@ -2145,6 +2145,34 @@ html[data-pins="off"] .wf-canvas .wf-pin {
   gap: 8px;
 }
 
+/* ---------- Review fixes ---------- */
+
+.wf-stack > .wf-badge,
+.wf-stack-sm > .wf-badge,
+.wf-stack-xs > .wf-badge,
+.wf-stack-lg > .wf-badge,
+.wf-table td .wf-badge {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.wf-stack > .wf-btn,
+.wf-stack-sm > .wf-btn,
+.wf-stack-xs > .wf-btn,
+.wf-stack-lg > .wf-btn {
+  align-self: flex-start;
+}
+
+.wf-est-field {
+  flex: 0 0 8rem;
+}
+
+.wf-est-req {
+  flex: 0 0 7rem;
+  text-align: right;
+}
+
 /* ---------- Narrow windows ---------- */
 
 @media (max-width: 420px) {

@@ -116,7 +116,7 @@
 
   /* ----- Notes. Each entry is [key, text]; the key places its numbered marker in the markup. ----- */
 
-  const N_TITLE = ['title', 'Page title, the search it belongs to (Mumbai, Restaurants) and the "Sample data" tag. Back to results returns to the Results screen. Every business, address, email and phone number is made up. (S-7)'];
+  const N_TITLE = ['title', 'Page title "Search", the section (the tick boxes, count, Collect button, progress and Website details column all belong inside the results section of the Search page), the search it belongs to (Mumbai, Restaurants) and the "Sample data" tag. Every business, address, email and phone number is made up. (S-7)'];
   const N_TABLE = ['table', 'Name and Address come from Google Maps and are fetched live when shown. Website details are a separate, tinted column from the business\'s own website. No website link is ever shown, and social links are plain text.'];
   const N_CREDIT = ['credit', 'The Google credit is the plain text "Google Maps". There are no ratings and no photos.'];
   const N_PAGER = ['pager', 'Previous/Next, 20 businesses per page. In this wireframe they do nothing; page 2 looks the same. Ticked businesses stay ticked when you change page, so the count can pass 100.'];
@@ -288,9 +288,8 @@
       : '';
     const content = `<div class="wf-stack-lg">
       <div class="wf-stack-sm">
-        ${ui.button('Back to results', { variant: 'ghost', small: true, icon: 'arrow-left', link: true, go: 'results/by-city' })}
-        <div class="wf-row"><h1 class="wf-page-h1">Collect website details${p('title')}</h1></div>
-        <div class="wf-row"><span class="wf-text-muted">${esc(CITY)} · ${esc(CATEGORY)}</span>${ui.sampleDataTag()}</div>
+        <div class="wf-row"><h1 class="wf-page-h1">Search${p('title')}</h1></div>
+        <div class="wf-row"><span class="wf-text-muted">Section: Results, website details · ${esc(CITY)} · ${esc(CATEGORY)}</span>${ui.sampleDataTag()}</div>
       </div>
       <div data-wf-sel>
         <div class="wf-stack-lg">
@@ -343,7 +342,7 @@
     dentists: { cities: ['Delhi', 'Lucknow', 'Agra'], category: 'Dentists', keyword: '', when: '20 Dec 2026, 11:05 am', status: 'finished', failed: ['Lucknow'] },
     gyms: { cities: ['Chennai', 'Kochi'], category: 'Gyms', keyword: '24 hours', when: '18 Dec 2026, 9:30 am', status: 'stopped', failed: ['Kochi'] },
     pharmacies: { cities: ['Bengaluru', 'Hyderabad', 'Nagpur', 'Indore'], category: 'Pharmacies', keyword: '', when: '15 Dec 2026, 6:45 pm', status: 'ended early', reason: '100 requests used', failed: ['Indore'] },
-    restaurants: { cities: ['Mumbai', 'Pune', 'Surat'], category: 'Restaurants', keyword: 'vegetarian', when: '12 Dec 2026, 1:20 pm', status: 'stopped', failed: ['Pune'] },
+    restaurants: { cities: ['Mumbai', 'Pune', 'Jaipur', 'Kochi'], category: 'Restaurants', keyword: 'thali', when: 'Today, 10:42 am', status: 'finished', failed: ['Jaipur'] },
   };
 
   const LIST_STATES = {
@@ -382,12 +381,10 @@
       E_OPEN,
     ],
     reopened: [
-      ['title', 'Reopened search: the same cities, category and keyword, with one status and the failed-city marker. Back goes to the list. Sample data only. (S-8)'],
-      ['summary', 'Summary of the search: cities, category, keyword, when it was run, its status and the failed-city marker.'],
-      ['city-done', 'A city that finished, shown like the Results screen: 20 per page, Previous/Next and the "Google Maps" credit. Collect website details opens the S-7 screen.'],
+      ['title', 'Reopened search (/searches/[id]) is its own page: the same cities, category and keyword, opened from Earlier searches. Back goes to the list. Sample data only. (S-8)'],
+      ['progress', 'The same progress section as on the Search page: one status, the failed-city marker and a row for each city. Retry is only offered on a failed city.'],
+      ['results', 'The same results section as on the Search page, with the same city selector, 20 per page, the "Google Maps" credit and the Website details column.'],
       ['gone', 'A business Google no longer knows shows "no longer available" in place of its address. Its saved website details are kept and still shown, in the separate website panel.'],
-      ['city-failed', 'A failed city keeps the businesses it found. Retry is only offered on a failed city, and it opens the Retry screen. The sentence is proposed wording.'],
-      ['city-skipped', 'After a stop, cities that were waiting show as "not searched". The sentence is proposed wording.'],
     ],
   };
 
@@ -470,63 +467,21 @@
     return { rows, column };
   }
 
-  function metaItem(label, html) {
-    return `<div class="wf-stack-xs"><span class="wf-text-sm wf-text-muted">${esc(label)}</span><span class="wf-break">${html}</span></div>`;
-  }
+  let reopenedOv = null;
 
   function renderReopened(stateId) {
     const p = pinner(EARLIER_NOTES[stateId]);
     const s = SEARCHES.restaurants;
     const data = reopenedRows(p);
-    const table = ui.resultsTable({
-      city: 'Mumbai',
-      page: 1,
-      rows: data.rows,
-      websiteColumn: data.column,
-    });
-    const summary = ui.card(`<div class="wf-grid-2">
-        ${metaItem('Cities', esc(s.cities.join(', ')))}
-        ${metaItem('Category', esc(s.category))}
-        ${metaItem('Keyword', esc(s.keyword))}
-        ${metaItem('Run', esc(s.when))}
-        ${metaItem('Status', ui.statusBadge('stopped', 'Stopped'))}
-        ${metaItem('Failed city', ui.failedCityMarker())}
-      </div>`, { title: `Search summary`, description: 'Reopened from Earlier searches.' }).replace('</h2>', `${p('summary')}</h2>`);
-
-    const mumbai = ui.card(`<div class="wf-stack-sm">
-        <div class="wf-row wf-row-between">
-          <div class="wf-row"><h2 class="wf-h3">Mumbai</h2>${ui.statusBadge('done')}</div>
-          <span>${ui.button('Collect website details', { variant: 'outline', icon: 'globe', link: true, go: 'website-details/ticking' })}</span>
-        </div>
-        <p class="wf-text-sm wf-text-muted">Name and address are from Google Maps. Website details are from each business's own website.${p('city-done')}</p>
-        ${table}
-        <div class="wf-row wf-row-between">${ui.googleCredit()}</div>
-        ${ui.pager({ page: 1, pages: 3, label: 'Mumbai result pages', summary: 'Page 1 of 3' })}
-      </div>`);
-
-    const pune = ui.card(`<div class="wf-stack-sm">
-        <div class="wf-row wf-row-between">
-          <div class="wf-row"><h2 class="wf-h3">Pune</h2>${ui.statusBadge('failed')}${ui.failedCityMarker()}</div>
-          <span>${ui.button('Retry', { variant: 'outline', icon: 'rotate-ccw', link: true, go: 'retry/retry-button' })}${p('city-failed')}</span>
-        </div>
-        ${ui.alert('destructive', `${esc(M.generic)} The 9 businesses found before it failed are kept.`)}
-      </div>`);
-
-    const surat = ui.card(`<div class="wf-stack-sm">
-        <div class="wf-row"><h2 class="wf-h3">Surat</h2>${ui.statusBadge('not searched')}${p('city-skipped')}</div>
-        <p class="wf-text-sm wf-text-muted">Not searched because the search was stopped.</p>
-      </div>`);
-
+    reopenedOv = { rows: data.rows, websiteColumn: data.column };
     return WF.shell(`<div class="wf-stack-lg">
       <div class="wf-stack-sm">
         ${ui.button('Earlier searches', { variant: 'ghost', small: true, icon: 'arrow-left', link: true, go: 'earlier-searches/list' })}
         <div class="wf-row"><h1 class="wf-page-h1">${esc(s.category)} in ${esc(s.cities.join(', '))}${p('title')}</h1></div>
-        <div class="wf-row"><span class="wf-text-muted">Reopened search</span>${ui.sampleDataTag()}</div>
+        <div class="wf-row"><span class="wf-text-muted">Reopened search · ${esc(s.when)}</span>${ui.sampleDataTag()}</div>
       </div>
-      ${summary}
-      ${mumbai}
-      ${pune}
-      ${surat}
+      <section class="wf-stack-lg" aria-label="Progress"><div class="wf-row"><h2 class="wf-h2">Progress</h2>${p('progress')}</div>${WF.sections.progress()}</section>
+      <section class="wf-stack-lg" aria-label="Results"><div class="wf-row"><h2 class="wf-h2">Results</h2>${p('results')}</div>${WF.sections.results(reopenedOv)}</section>
     </div>`, { active: 'earlier' });
   }
 
@@ -548,5 +503,8 @@
       return renderList(LIST_STATES[stateId] ? stateId : 'list');
     },
     notes: (stateId) => noteTexts(EARLIER_NOTES[stateId] || []),
+    afterRender(rootEl, stateId) {
+      if (stateId === 'reopened') WF.sections.bindResults(rootEl, reopenedOv, false);
+    },
   });
 }());

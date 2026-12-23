@@ -43,8 +43,9 @@
     return `<div class="wf-grid-3">${fact('Cities', CITY_LIST)}${fact('Category and keyword', 'Restaurants · thali')}${fact('Started', STARTED)}</div>`;
   }
 
-  function pageHead(title, crumb) {
-    return `<div class="wf-row wf-row-between"><div class="wf-stack-xs wf-min-0"><p class="wf-text-sm wf-text-muted">${esc(crumb)}</p><h1 class="wf-page-title wf-break">${esc(title)}</h1></div>${ui.sampleDataTag()}</div>`;
+  // Every screen here is a section of the one Search page (/search), so the page title is "Search".
+  function pageHead(section) {
+    return `<div class="wf-row wf-row-between"><div class="wf-stack-xs wf-min-0"><h1 class="wf-page-title wf-break">Search</h1><p class="wf-text-sm wf-text-muted">Section: ${esc(section)} · Restaurants: thali</p></div>${ui.sampleDataTag()}</div>`;
   }
 
   // summary({status, marker, actions, alert, p, pStatus, pMarker})
@@ -72,8 +73,15 @@
     </div>`);
   }
 
+  // Opens the results with this city selected (remembered for the next render of results/by-city).
+  let pendingCity = null;
+  document.addEventListener('click', (event) => {
+    const t = event.target instanceof Element ? event.target.closest('[data-view-city]') : null;
+    pendingCity = t ? t.getAttribute('data-view-city') : null;
+  }, true);
+
   function viewResults(c) {
-    return c.found > 0 ? ui.button('View results', { variant: 'ghost', small: true, link: true, go: 'results/by-city' }) : '';
+    return c.found > 0 ? ui.button('View results', { variant: 'ghost', small: true, link: true, go: 'results/by-city', attrs: `data-view-city="${esc(c.name)}"` }) : '';
   }
 
   function retryButton(go, opts) {
@@ -133,7 +141,7 @@
       cityRow(c[3], { p }),
     ];
     return `<div class="wf-stack-lg">
-      ${pageHead('Restaurants: thali', 'Search')}
+      ${pageHead('Progress')}
       ${summary({ status: 'running', p, pStatus: 1, actions: STOP_BTN(p(2)) })}
       <section class="wf-stack-sm" aria-labelledby="rs-cities"><h2 class="wf-h2" id="rs-cities">Cities${p(3)}</h2>${stackUl(rows)}</section>
       ${liveNote(p, 6)}
@@ -152,7 +160,7 @@
     ];
     const open = ui.button('View results', { link: true, go: 'results/by-city', icon: 'list-checks' });
     return `<div class="wf-stack-lg">
-      ${pageHead('Restaurants: thali', 'Search')}
+      ${pageHead('Progress')}
       ${summary({ status: 'finished', p, pStatus: 1, actions: open + p(2) })}
       <section class="wf-stack-sm" aria-labelledby="rs-cities"><h2 class="wf-h2" id="rs-cities">Cities</h2>${stackUl(rows)}</section>
     </div>`;
@@ -183,7 +191,7 @@
       return cityRow(item, { p, actions: viewResults(item) });
     });
     return `<div class="wf-stack-lg">
-      ${pageHead('Restaurants: thali', 'Search')}
+      ${pageHead('Progress')}
       ${summary({ status: stopped ? 'stopped' : 'ended early', marker: true, p, pStatus: 1, pMarker: 7, alert })}
       <section class="wf-stack-sm" aria-labelledby="rs-cities"><h2 class="wf-h2" id="rs-cities">Cities</h2>${stackUl(rows)}</section>
     </div>`;
@@ -196,7 +204,7 @@
       ? cityRow(item, { p, actions: viewResults(item) + retryButton('retry/retry-running') + p(4), pBadge: 3 })
       : cityRow(item, { actions: viewResults(item) })));
     return `<div class="wf-stack-lg">
-      ${pageHead('Restaurants: thali', 'Search')}
+      ${pageHead('Progress')}
       ${summary({ status: 'finished', marker: true, p, pStatus: 1, pMarker: 2 })}
       <section class="wf-stack-sm" aria-labelledby="rs-cities"><h2 class="wf-h2" id="rs-cities">Cities</h2>${stackUl(rows)}</section>
     </div>`;
@@ -219,7 +227,7 @@
       ['ended early', 'One short reason shows: 100 requests used, daily limit reached, or interrupted by a restart.'],
     ].map((r) => [ui.statusBadge(r[0]), esc(r[1])]);
     return `<div class="wf-stack-lg">
-      ${pageHead('Search and city statuses', 'Wireframe reference')}
+      ${pageHead('Statuses (reference)')}
       ${ui.alert('info', `This page is a reference. These statuses never all show together on one real search.${p(4)}`)}
       <section class="wf-stack-sm" aria-labelledby="rs-search-st"><h2 class="wf-h2" id="rs-search-st">Search statuses${p(1)}</h2>
         ${ui.table({ label: 'Search statuses', head: ['Status', 'When it shows'], rows: searchRows })}</section>
@@ -250,7 +258,7 @@
       'Found businesses stay. Proposed wording for the line.',
       'The city that was being searched when Stop was confirmed now shows failed.',
       'Its line keeps the found and asked numbers; what was found stays.',
-      'Retry is shown only on a failed city. It opens the retry screen (S-6).',
+      'Retry is shown only on a failed city. It shows the retry section (S-6).',
       'Cities that were still waiting now show not searched.',
       'Failed-city marker: shown next to the status because a city failed.',
     ],
@@ -268,7 +276,7 @@
       'Businesses already found are kept. Proposed wording for the line.',
       'The city being searched when the limit was reached shows failed, like after a Stop.',
       'Its line keeps the found and asked numbers.',
-      'Retry opens the retry screen, which explains that no daily requests are left (S-6).',
+      'Retry shows the retry section, which explains that no daily requests are left (S-6).',
       'Cities that had not started show not searched.',
       'Failed-city marker, because a city failed.',
     ],
@@ -291,7 +299,7 @@
       'Search status: finished. The search can be finished and still have a failed city.',
       'Failed-city marker next to the status. Proposed wording for the marker: "Failed city". It also shows in Earlier searches (S-8).',
       'Only the failed city has the failed status.',
-      'Retry is shown only on a failed city. It opens the retry screen (S-6).',
+      'Retry is shown only on a failed city. It shows the retry section (S-6).',
     ],
     'stop-dialog': [
       'Dialog text: a stopped search cannot be continued. Proposed wording for the title and the buttons.',
@@ -395,12 +403,14 @@
     })}${p(5)}</div>`;
   }
 
-  function collectButton(c) {
-    return ui.button('Collect website details', { variant: 'outline', icon: 'globe', go: 'website-details/ticking', disabled: c.found === 0 });
+  // The tick boxes, the count and the Collect button belong to the results section itself.
+  function collectBar(p) {
+    return `<span class="wf-row"><span class="wf-text-sm wf-tabular" role="status" aria-live="polite" data-res-count>0 of ${D.LIMIT_PER_SEARCH} selected</span>${ui.button('Collect website details', { variant: 'outline', icon: 'globe', go: 'website-details/running', disabled: true, attrs: 'data-res-collect' })}${p(7)}</span>`;
   }
 
   // The table with its pager and credit for one page of one city.
-  function cityPanel(c, page, p, tableOverride) {
+  // ov = {rows, websiteColumn} replaces the rows and the Website details column.
+  function cityPanel(c, page, p, ov) {
     if (c.found === 0) {
       return `${cityHeading(c, p)}${ui.emptyState({
         title: 'No businesses found',
@@ -409,24 +419,24 @@
         headingLevel: 3,
       })}`;
     }
-    const rows = tableOverride || D.businesses(c.name, rowsOnPage(c, page), page);
+    const rows = (ov && ov.rows) || D.businesses(c.name, rowsOnPage(c, page), page);
     return `${cityHeading(c, p)}
       ${c.status === 'failed' ? failedAlert(c, p) : ''}
-      <div class="wf-row wf-row-between"><span class="wf-text-sm wf-text-muted">Names and addresses are loaded from Google when shown.${p(4)}</span><span class="wf-row">${collectButton(c)}${p(7)}</span></div>
-      ${ui.resultsTable({ city: c.name, page, rows })}
+      <div class="wf-row wf-row-between"><span class="wf-text-sm wf-text-muted">Names and addresses are loaded from Google when shown.${p(4)}</span>${collectBar(p)}</div>
+      ${ui.resultsTable({ city: c.name, page, rows, selectable: true, websiteColumn: (ov && ov.websiteColumn) || true })}
       ${pager(c, page, p)}
       <div>${ui.googleCredit()}${p(6)}</div>`;
   }
 
-  function zone(name, page, live, p) {
+  function zone(name, page, live, p, ov) {
     const c = findCity(name);
-    return `${cityTabs(name, live, p)}<div class="wf-stack-sm" id="res-panel">${cityPanel(c, page, p)}</div>`;
+    return `${cityTabs(name, live, p)}<div class="wf-stack-sm" id="res-panel">${cityPanel(c, page, p, name === 'Mumbai' && page === 1 ? ov : undefined)}</div>`;
   }
 
-  function resultsPage(body, pageTitleCrumb) {
+  function resultsPage(body) {
     const p = pins(true);
     return `<div class="wf-stack-lg">
-      ${pageHead('Results', pageTitleCrumb || 'Restaurants: thali')}
+      ${pageHead('Results')}
       ${resultsSummary(p)}
       ${body(p)}
     </div>`;
@@ -454,7 +464,7 @@
   function unavailablePanel(p) {
     const c = findCity('Mumbai');
     const rows = D.businesses(c.name, 20, 1).map((r, i) => (i === 2 || i === 9 ? { name: 'Unknown business', address: '', unavailable: true } : r));
-    return `${cityTabs('Mumbai', false, p)}<div class="wf-stack-sm">${cityPanel(c, 1, p, rows)}</div>`;
+    return `${cityTabs('Mumbai', false, p)}<div class="wf-stack-sm">${cityPanel(c, 1, p, { rows })}</div>`;
   }
 
   const RESULT_NOTES = {
@@ -465,8 +475,8 @@
       'Names and addresses come from Google live when shown, so they are never stored.',
       'Previous and Next move between pages of 20 businesses. The line shows which businesses are on the page.',
       'The plain text credit "Google Maps". It shows wherever Google names and addresses show. There are no ratings, photos or website links.',
-      'Collect website details opens the website step (S-7). Proposed wording for the button.',
-      'Shown only when a failed city is chosen: choose Jaipur. Retry shows only on a failed city and opens the retry screen (S-6).',
+      'Tick businesses (or the box in the header for the 20 on this page); the count shows against the limit of 100 and Collect website details turns on. Website details are in their own column and come from the business\'s own website, not from Google (S-7). Proposed wording for the count line.',
+      'Shown only when a failed city is chosen: choose Jaipur. Retry shows only on a failed city and shows the retry section (S-6).',
     ],
     'page-2': [
       'Search summary: the search status and, when a city failed, the failed-city marker.',
@@ -475,8 +485,14 @@
       'Names and addresses come from Google live when shown, so they are never stored.',
       'Page 2 of 2 shows the next 20 businesses. Next is off because this is the last page. Previous goes back to page 1.',
       'The plain text credit "Google Maps" shows on every page.',
-      'Collect website details opens the website step (S-7). Proposed wording for the button.',
+      'Tick businesses (or the box in the header for the 20 on this page); the count shows against the limit of 100 and Collect website details turns on. Website details are in their own column and come from the business\'s own website, not from Google (S-7). Proposed wording for the count line.',
       'Shown only when a failed city is chosen: choose Jaipur. Retry shows only on a failed city (S-6).',
+    ],
+    'whole-page': [
+      'New search section: the form with Check sample, then the sample of about 10 made-up names and addresses with the "Google Maps" credit.',
+      'Estimate section: a number for each city and "about X of 100 requests", with Start. Start shows the progress below on the same page.',
+      'Progress section: the search status, the failed-city marker and one row for each city, with Stop while running and Retry only on a failed city. View results selects that city in the results below.',
+      'Results section: the city selector, the table of 20 per page with Previous/Next, the "Google Maps" credit, the tick boxes, the count and Collect website details, and the Website details column. All of it is on this one page, so results are loaded once and Google requests are not spent twice.',
     ],
     loading: [
       'Search summary: the search status and the failed-city marker.',
@@ -508,7 +524,7 @@
       'Names and addresses come from Google live. A business that Google no longer knows shows "no longer available" in place of its address (rows 3 and 10); the rest of the table is unaffected.',
       'Previous and Next still work.',
       'The credit "Google Maps" stays.',
-      'Collect website details is still available. Proposed wording for the button.',
+      'Tick boxes, the count and Collect website details still work for the other businesses. Proposed wording for the count line.',
     ],
   };
 
@@ -516,33 +532,95 @@
     id: 'results',
     render(stateId) {
       let page;
-      if (stateId === 'page-2') page = resultsPage((p) => `<div class="wf-stack" id="res-zone">${zone('Mumbai', 2, true, p)}</div>`);
+      if (stateId === 'whole-page') page = wholePage();
+      else if (stateId === 'page-2') page = resultsPage((p) => `<div class="wf-stack" id="res-zone">${zone('Mumbai', 2, true, p)}</div>`);
       else if (stateId === 'loading') page = resultsPage((p) => `<div class="wf-stack">${loadingPanel(p)}</div>`);
       else if (stateId === 'empty') page = resultsPage((p) => `<div class="wf-stack">${cityTabs('Kochi', false, p)}<div class="wf-stack-sm">${cityPanel(findCity('Kochi'), 1, p)}</div></div>`);
       else if (stateId === 'daily-used') page = resultsPage((p) => `<div class="wf-stack">${dailyUsedPanel(p)}</div>`);
       else if (stateId === 'google-problem') page = resultsPage((p) => `<div class="wf-stack">${googleProblemPanel(p)}</div>`);
       else if (stateId === 'no-longer-available') page = resultsPage((p) => `<div class="wf-stack">${unavailablePanel(p)}</div>`);
-      else page = resultsPage((p) => `<div class="wf-stack" id="res-zone">${zone('Mumbai', 1, true, p)}</div>`);
+      else {
+        const chosen = pendingCity || 'Mumbai';
+        pendingCity = null;
+        page = resultsPage((p) => `<div class="wf-stack" id="res-zone">${zone(chosen, 1, true, p)}</div>`);
+      }
       return frame(page);
     },
     notes(stateId) {
       return RESULT_NOTES[stateId] || RESULT_NOTES['by-city'];
     },
     afterRender(rootEl, stateId) {
-      if (stateId !== 'by-city' && stateId !== 'page-2') return;
-      const area = rootEl.querySelector('#res-zone');
-      if (!area) return;
-      const p = pins(true);
-      area.addEventListener('click', (event) => {
-        const target = event.target instanceof Element ? event.target.closest('[data-res-city]') : null;
-        if (!target) return;
-        const name = target.getAttribute('data-res-city');
-        area.innerHTML = zone(name, 1, true, p);
-        const next = area.querySelector(`[data-res-city="${name}"]`);
-        if (next) next.focus();
-      });
+      if (stateId === 'whole-page') WF.sections.estimateAfter(rootEl);
+      bindResults(rootEl, undefined, stateId !== 'whole-page');
     },
   });
+
+  // Ticking rows updates the count and turns Collect website details on.
+  function bindCollect(scope) {
+    const button = scope.querySelector('[data-res-collect]');
+    const out = scope.querySelector('[data-res-count]');
+    if (!button || !out) return;
+    WF.bindSelection(scope, {
+      onChange(count) {
+        out.textContent = `${count} of ${D.LIMIT_PER_SEARCH} selected`;
+        if (count > 0) button.removeAttribute('disabled');
+        else button.setAttribute('disabled', '');
+      },
+    });
+  }
+
+  // City buttons (and View results) swap the table in place, on the same page.
+  function bindResults(rootEl, ov, pinned) {
+    const area = rootEl.querySelector('#res-zone');
+    if (!area) {
+      bindCollect(rootEl);
+      return;
+    }
+    const p = pins(pinned !== false);
+    const listener = rootEl;
+    bindCollect(area);
+    listener.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-res-city]') : null;
+      if (!target) return;
+      const name = target.getAttribute('data-res-city');
+      area.innerHTML = zone(name, 1, true, p, ov);
+      bindCollect(area);
+      const next = area.querySelector(`[data-res-city="${name}"]`);
+      if (next) next.focus();
+    });
+  }
+
+  WF.sections.bindResults = bindResults;
+
+  // The progress section: the search status, the failed-city marker and a row for each city.
+  WF.sections.progress = function () {
+    const p = pins(false);
+    const rows = RESULT_CITIES.map((c) => {
+      let actions = '';
+      if (c.found > 0) actions += ui.button('View results', { variant: 'ghost', small: true, attrs: `data-res-city="${esc(c.name)}"` });
+      if (c.status === 'failed') actions += retryButton('retry/retry-running');
+      return cityRow(c, { actions });
+    });
+    return `${summary({ status: 'finished', marker: true, p })}<section class="wf-stack-sm" aria-labelledby="rs-cities"><h2 class="wf-h2" id="rs-cities">Cities</h2>${stackUl(rows)}</section>`;
+  };
+
+  // The results section: the same city selector and table as on the Search page.
+  WF.sections.results = function (ov) {
+    return `<div class="wf-stack" id="res-zone">${zone('Mumbai', 1, true, pins(false), ov)}</div>`;
+  };
+
+  // The Whole page state: every section of the Search page, in order. Markers are numbered by hand.
+  function wholePage() {
+    const stripPins = (html) => html.replace(/<span class="wf-pin"[^>]*>\d+<\/span>/g, '');
+    const label = (text, n) => `<div class="wf-row"><h2 class="wf-h2">${esc(text)}</h2>${pin(n)}</div>`;
+    return frame(`<div class="wf-stack-lg" id="res-whole">
+      ${pageHead('Whole page')}
+      <section class="wf-stack-lg" aria-label="New search">${label('New search', 1)}${stripPins(WF.sections.newSearch())}</section>
+      <section class="wf-stack-lg" aria-label="Estimate">${stripPins(WF.sections.estimate()).replace('</h2>', `${pin(2)}</h2>`)}</section>
+      <section class="wf-stack-lg" aria-label="Progress">${label('Progress', 3)}${WF.sections.progress()}</section>
+      <section class="wf-stack-lg" aria-label="Results">${label('Results', 4)}${WF.sections.results()}</section>
+    </div>`);
+  }
 
   /* =========================================================
    * Retry a failed city (S-6)
@@ -596,7 +674,7 @@
       alert: running ? ui.alert('info', `A retry counts as that search. A new search cannot start until it ends.${p(2)}`) : '',
     });
     return `<div class="wf-stack-lg">
-      ${pageHead('Restaurants: thali', 'Search')}
+      ${pageHead('Progress')}
       ${sum}
       <section class="wf-stack-sm" aria-labelledby="rt-cities"><h2 class="wf-h2" id="rt-cities">Cities</h2>${retryCities(mode, p)}</section>
       ${live}

@@ -152,11 +152,18 @@
     const cfg = NS_STATES[stateId] || NS_STATES.empty;
     const note = noteMaker('new-search');
     // Notes are numbered in the order the pins appear on screen: form parts first, then the result area.
-    const header = `<div class="wf-stack-xs"><h1 class="wf-h2">New search</h1><p class="wf-text-sm wf-text-muted">Find businesses in Indian cities by category and keyword.</p></div>`;
+    const header = `<div class="wf-stack-xs"><h1 class="wf-h2">Search</h1><p class="wf-text-sm wf-text-muted">Section: New search. Find businesses in Indian cities by category and keyword.</p></div>`;
     const form = formHtml(cfg, note, stateId);
     const region = regionHtml(cfg, note);
     return WF.shell(`<div class="wf-stack-lg wf-enter">${header}${form}${region}</div>`, { active: 'search' });
   }
+
+  // For the Whole page state: the form and the sample without notes (the Whole page has its own).
+  WF.sections.newSearch = function () {
+    const note = noteMaker('new-search');
+    const cfg = NS_STATES.sample;
+    return `${formHtml(cfg, note, 'sample')}${regionHtml(cfg, note)}`;
+  };
 
   WF.registerScreen({
     id: 'new-search',
@@ -253,21 +260,22 @@
     return `<div class="wf-stack-xs" data-est-row>
       <div class="wf-row wf-row-between">
         <label class="wf-label wf-grow" for="${id}">${esc(city)}</label>
-        <div class="wf-w-40">${field}</div>
-        <span class="wf-text-sm wf-tabular wf-nowrap" data-est-req aria-label="Requests for ${esc(city)}">${esc(requests)}</span>
+        <div class="wf-est-field">${field}</div>
+        <span class="wf-text-sm wf-tabular wf-nowrap wf-est-req" data-est-req aria-label="Requests for ${esc(city)}">${esc(requests)}</span>
       </div>
       <p class="wf-error" id="${errId}" data-est-err${invalid ? '' : ' hidden'}>${esc(M.wholeNumber)}${invalid ? errPin || '' : ''}</p>
     </div>`;
   }
 
-  function renderEstimate(stateId) {
+  // The estimate section. `withHeader` is false when it is drawn inside the Whole page.
+  function estimateContent(stateId, withHeader) {
     const cfg = EST_STATES[stateId] || EST_STATES.estimate;
     const left = DAILY_LIMIT - cfg.used;
     const a = analyse(cfg.values, left, cfg.running);
     const note = noteMaker('estimate');
     const pins = {};
 
-    const header = `<div class="wf-stack-xs"><h1 class="wf-h2">Estimate</h1><p class="wf-text-sm wf-text-muted">${esc(CATEGORY)} · keyword “${esc(KEYWORD)}” · ${CHOSEN.length} cities. Set how many businesses you want in each city.</p></div>`;
+    const header = `<div class="wf-stack-xs">${withHeader ? '<h1 class="wf-h2">Search</h1>' : '<h2 class="wf-h2">Estimate</h2>'}<p class="wf-text-sm wf-text-muted">${withHeader ? 'Section: Estimate. ' : ''}${esc(CATEGORY)} · keyword “${esc(KEYWORD)}” · ${CHOSEN.length} cities. Set how many businesses you want in each city.</p></div>`;
 
     const rowsPin = note('Number for each city: how many businesses to find in that city. It must be a whole number of 1 or more. The requests for the city are worked out as you type: up to 60 businesses = number / 20, rounded up; above 60 = 3 x (number / 30, rounded up). Checks: 10 gives 1, 60 gives 3, 61 gives 9, 100 gives 12, 990 gives 99, 991 gives 102. The line under the card title is proposed wording.');
     const errPin = stateId === 'invalid-number' ? note('Invalid number: the exact message "Enter a whole number of 1 or more" appears under that city, the field is marked invalid, and Start is off. Zero, decimals, negatives and letters are all invalid.') : '';
@@ -281,7 +289,7 @@
     estimatePins = pins;
     const leftLine = `<p class="wf-text-sm wf-text-muted">${left} of today's ${DAILY_LIMIT} requests are left.${note('Requests left today: the daily allowance is 500 per user, reset at midnight India time, shared with sample checks and viewing results. This line is proposed wording.')}</p>`;
 
-    const startPin = note(`Start: on only when every number is valid and the total is within 100 and within today's requests. It begins the full search in the background and opens the running search. Back returns to the sample.`);
+    const startPin = note(`Start: on only when every number is valid and the total is within 100 and within today's requests. It begins the full search in the background and shows the progress section below on the same page.`);
 
     const summary = ui.card(
       `<div class="wf-stack-sm"><p class="wf-h2 wf-tabular" role="status" aria-live="polite" data-est-summary>${esc(summaryText(a))}</p>${totalPin}<div data-est-messages class="wf-stack-sm">${messagesHtml(a, left, pins)}</div>${leftLine}</div>`,
@@ -289,15 +297,24 @@
     );
 
     const list = ui.card(`<div class="wf-stack" data-est-list>${rows}</div>`, { title: 'Businesses in each city', description: 'Fewer than you ask for may be found if a city has fewer.' });
-    const actions = `<div class="wf-row wf-row-between">${ui.button('Back', { variant: 'outline', link: true, go: 'new-search/sample', icon: 'arrow-left' })}<div class="wf-row">${ui.button('Start search', { go: 'running-search/running', icon: 'play', disabled: !a.canStart, attrs: 'data-est-start' })}${startPin}</div></div>`;
+    const actions = `<div class="wf-row">${ui.button('Start', { go: 'running-search/running', icon: 'play', disabled: !a.canStart, attrs: 'data-est-start' })}${startPin}</div>`;
 
-    return WF.shell(`<div class="wf-stack-lg wf-enter">${header}${list.replace('<div class="wf-stack" data-est-list>', `<div class="wf-stack" data-est-list>${rowsPin}`)}${summary}${actions}</div>`, { active: 'search' });
+    return `<div class="wf-stack-lg wf-enter">${header}${list.replace('<div class="wf-stack" data-est-list>', `<div class="wf-stack" data-est-list>${rowsPin}`)}${summary}${actions}</div>`;
   }
+
+  function renderEstimate(stateId) {
+    return WF.shell(estimateContent(stateId, true), { active: 'search' });
+  }
+
+  // For the Whole page state: the estimate section without notes.
+  WF.sections.estimate = function () {
+    return estimateContent('estimate', false);
+  };
 
   // The pins made at the last draw, so a message that appears while typing keeps its marker.
   let estimatePins = {};
 
-  WF.registerScreen({
+  const estimateScreen = {
     id: 'estimate',
     render: renderEstimate,
     notes() {
@@ -338,7 +355,10 @@
 
       inputs.forEach((input) => input.addEventListener('input', update));
     },
-  });
+  };
+
+  WF.registerScreen(estimateScreen);
+  WF.sections.estimateAfter = (rootEl) => estimateScreen.afterRender(rootEl, 'estimate');
 
   // Keep the shared helpers referenced so a later screen file can reuse them without a lint warning.
   void icon;

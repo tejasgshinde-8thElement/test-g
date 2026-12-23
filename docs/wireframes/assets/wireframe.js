@@ -115,9 +115,21 @@
     return `<svg class="${cx('wf-icon', o.className)}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" ${a11y}>${body}</svg>`;
   }
 
-  function pin(n) {
+  /* Screens that are sections of the one Search page have a first note about that, so their
+     own markers are moved up by one. */
+  let pinOffset = 0;
+
+  function pinRaw(n) {
     return `<span class="wf-pin" role="img" aria-label="Note ${esc(n)}">${esc(n)}</span>`;
   }
+
+  function pin(n) {
+    return pinRaw(Number(n) + pinOffset);
+  }
+
+  const SEARCH_SECTIONS = ['new-search', 'estimate', 'running-search', 'results', 'retry', 'website-details'];
+  const SECTION_NOTE = 'Section of the one Search page (/search). New search, estimate, progress and results are sections of this one page, in this order, so results are loaded once and never again on another page.';
+  const WHOLE_PAGE_NOTE = 'The whole Search page (/search): every section in the order the user sees it. Section of the one Search page.';
 
   /* ---------- Manifest: every screen and state, in journey order ---------- */
 
@@ -177,6 +189,7 @@
       ['daily-used', 'Daily limit used up', 'Only counts show; "Names can be viewed tomorrow."'],
       ['google-problem', 'Temporary Google problem', 'Names cannot be loaded right now'],
       ['no-longer-available', 'No longer available', 'A business that is "no longer available"'],
+      ['whole-page', 'Whole page', 'All sections of the Search page together, in order'],
     ]],
     ['retry', 'Retry a failed city', 'S-6', [
       ['retry-button', 'Retry button', 'Retry button only on a failed city'],
@@ -678,6 +691,8 @@
   WF.icon = icon;
   WF.pin = pin;
 
+  WF.sections = {};
+
   WF.registerScreen = function (def) {
     if (def && def.id) screens[def.id] = def;
   };
@@ -942,7 +957,7 @@
   }
 
   function notesHtml(story, notes) {
-    const items = (notes || []).map((text, i) => `<li>${pin(i + 1)}<span>${esc(text).replace(/proposed wording/gi, '<mark class="wf-proposed">$&</mark>')}</span></li>`).join('');
+    const items = (notes || []).map((text, i) => `<li>${pinRaw(i + 1)}<span>${esc(text).replace(/proposed wording/gi, '<mark class="wf-proposed">$&</mark>')}</span></li>`).join('');
     return `<div class="wf-notes-head"><h2 class="wf-h2" id="wf-notes-h">Notes</h2>${story ? `<span class="wf-story">Story ${esc(story)}</span>` : ''}</div>${items ? `<ol class="wf-notes-list" role="list">${items}</ol>` : '<p class="wf-text-sm wf-text-muted">No notes for this state yet.</p>'}`;
   }
 
@@ -954,6 +969,7 @@
 
   function showIndex(main) {
     currentScreen = null;
+    pinOffset = 0;
     main.classList.add('wf-has-notes');
     main.innerHTML = `${indexHtml()}<aside class="wf-notes" aria-labelledby="wf-notes-h">${notesHtml('', indexNotes())}</aside>`;
     doc.title = 'test-g wireframe';
@@ -989,6 +1005,8 @@
     const state = def.states.find((s) => s.id === stateId);
     let html;
     let notes;
+    const isSection = SEARCH_SECTIONS.indexOf(def.id) !== -1;
+    pinOffset = isSection ? 1 : 0;
     if (!reg) {
       html = placeholderHtml(`${def.title} is not loaded`, 'This screen file did not register itself, so there is nothing to show yet.');
       notes = ['This screen is not available in this build of the wireframe.'];
@@ -1001,6 +1019,7 @@
         notes = ['This state failed to draw. See the message on the screen.'];
       }
     }
+    if (isSection) notes = [stateId === 'whole-page' ? WHOLE_PAGE_NOTE : SECTION_NOTE].concat(notes);
     canvas.innerHTML = html;
     canvas.querySelectorAll('input[data-indeterminate]').forEach((input) => {
       input.indeterminate = true;
