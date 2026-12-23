@@ -18,6 +18,7 @@ export default function GlobalError({
   return (
     <html lang="en" suppressHydrationWarning className={geist.variable}>
       <head>
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
