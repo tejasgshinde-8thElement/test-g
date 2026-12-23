@@ -121,6 +121,8 @@ export const renameThing = authActionClient
   });
 ```
 
+Every protected page calls `await requireSession()` itself (the layout alone is not enough, because Next can skip it), and every server action uses `authActionClient`.
+
 This order is documented and followed in the code; it is not enforced by a lint rule.
 
 ## Notes

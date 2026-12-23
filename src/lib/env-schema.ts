@@ -2,8 +2,11 @@ import { z } from 'zod';
 import { normalizedEmailSchema } from './email';
 
 export const runtimeEnvSchema = z.object({
-  DATABASE_URL: z.url(),
-  NEXTAUTH_URL: z.url(),
+  DATABASE_URL: z.url({
+    protocol: /^postgres(ql)?$/,
+    error: 'must be a PostgreSQL address (postgres:// or postgresql://)',
+  }),
+  NEXTAUTH_URL: z.url({ protocol: /^https?$/, error: 'must be an http:// or https:// address' }),
   NEXTAUTH_SECRET: z.string().min(32),
 });
 
