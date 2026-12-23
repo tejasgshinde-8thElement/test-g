@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-width="desktop">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>test-g wireframe</title>
+    <meta name="description" content="Clickable offline wireframe of every test-g screen and state. Documentation only.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="assets/wireframe.css">
+  </head>
+  <body>
+    <a class="wf-skip" href="#wf-main">Skip to the wireframe</a>
+
+    <header class="wf-toolbar">
+      <a class="wf-brand" href="#/" title="Back to the index">
+        <span class="wf-brand-mark" data-wf-icon="clipboard-check" data-size="16"></span>
+        <span class="wf-brand-text"><strong>test-g</strong> wireframe</span>
+      </a>
+      <div class="wf-toolbar-groups">
+        <fieldset class="wf-seg wf-seg-theme">
+          <legend class="wf-sr">Theme</legend>
+          <label title="Light">
+            <input class="wf-sr" type="radio" name="wf-theme-toolbar" value="light" data-wf-theme="light" checked>
+            <span data-wf-icon="sun" data-size="16"></span><span class="wf-sr">Light</span>
+          </label>
+          <label title="Dark">
+            <input class="wf-sr" type="radio" name="wf-theme-toolbar" value="dark" data-wf-theme="dark">
+            <span data-wf-icon="moon" data-size="16"></span><span class="wf-sr">Dark</span>
+          </label>
+        </fieldset>
+        <fieldset class="wf-seg">
+          <legend class="wf-sr">Width</legend>
+          <label title="Desktop, 1280 px">
+            <input class="wf-sr" type="radio" name="wf-width-toolbar" value="desktop" data-wf-width="desktop" checked>
+            <span data-wf-icon="monitor" data-size="16"></span><span class="wf-seg-text-sm">Desktop</span><span class="wf-sr">1280 px</span>
+          </label>
+          <label title="Tablet, 768 px">
+            <input class="wf-sr" type="radio" name="wf-width-toolbar" value="tablet" data-wf-width="tablet">
+            <span data-wf-icon="tablet" data-size="16"></span><span class="wf-seg-text-sm">Tablet</span><span class="wf-sr">768 px</span>
+          </label>
+          <label title="Phone, 320 px">
+            <input class="wf-sr" type="radio" name="wf-width-toolbar" value="phone" data-wf-width="phone">
+            <span data-wf-icon="smartphone" data-size="16"></span><span class="wf-seg-text-sm">Phone</span><span class="wf-sr">320 px</span>
+          </label>
+        </fieldset>
+      </div>
+    </header>
+
+    <main class="wf-page wf-has-notes" id="wf-main" tabindex="-1">
+      <noscript><p>This wireframe needs JavaScript. It runs offline and loads nothing from the internet.</p></noscript>
+    </main>
+
+    <div class="wf-sr" id="wf-live" role="status" aria-live="polite"></div>
+
+    <script src="assets/wireframe.js"></script>
+    <script src="assets/screens/identity.js"></script>
+    <script src="assets/screens/new-search.js"></script>
+    <script src="assets/screens/running-results.js"></script>
+    <script src="assets/screens/website-earlier.js"></script>
+    <script>
+      WF.start();
+    </script>
+  </body>
+</html>
