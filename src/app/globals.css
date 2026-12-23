@@ -80,39 +80,7 @@
   --shadow-popover-value: 0 4px 12px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-card: var(--card);
-  --color-popover: var(--popover);
-  --color-foreground: var(--foreground);
-  --color-muted: color-mix(in oklab, var(--foreground) 6%, transparent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: var(--success);
-  --color-success-subtle: var(--success-subtle);
-  --color-warning: var(--warning);
-  --color-warning-subtle: var(--warning-subtle);
-  --color-danger: var(--danger);
-  --color-danger-subtle: var(--danger-subtle);
-  --color-info: var(--info);
-  --color-info-subtle: var(--info-subtle);
-
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --shadow-popover: var(--shadow-popover-value);
-
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-}
-
 @theme {
-  --default-transition-duration: 150ms;
-
   --animate-panel-in: panel-in 200ms ease-out;
   --animate-panel-out: panel-out 150ms ease-in forwards;
   --animate-backdrop-in: backdrop-in 200ms ease-out;
@@ -178,6 +146,40 @@
   }
 }
 
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-foreground: var(--foreground);
+  --color-muted: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-popover: var(--shadow-popover-value);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --default-transition-duration: 150ms;
+}
+
 @layer base {
   *,
   ::after,
@@ -190,7 +192,8 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   ::after,
-  ::before {
+  ::before,
+  ::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

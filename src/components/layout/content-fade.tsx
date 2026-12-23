@@ -16,21 +16,36 @@ export function ContentFade({ children }: { children: React.ReactNode }) {
   const elementRef = useRef<HTMLDivElement>(null);
   const previousPathRef = useRef(pathname);
   const skipNextRef = useRef(false);
+  const currentUrlRef = useRef('');
 
-  // Back/Forward fires popstate before the new page renders: remember it so
-  // the next pathname change is not faded.
+  // Back/Forward: a capture listener flags popstate before Next handles it, so
+  // the next pathname change is not faded. A hash-only Back does not change the
+  // page and is ignored. A link click clears any leftover flag so it cannot
+  // suppress the fade of a later link navigation.
   useEffect(() => {
+    const pageUrl = () => window.location.pathname + window.location.search;
+    currentUrlRef.current = pageUrl();
     const onPopState = () => {
-      skipNextRef.current = true;
+      if (pageUrl() !== currentUrlRef.current) skipNextRef.current = true;
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest?.('a[href]')) {
+        skipNextRef.current = false;
+      }
+    };
+    window.addEventListener('popstate', onPopState, true);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('popstate', onPopState, true);
+      document.removeEventListener('click', onClick, true);
+    };
   }, []);
 
   useLayoutEffect(() => {
     // Only a real pathname change fades; first mount and refreshes do not.
     if (previousPathRef.current === pathname) return;
     previousPathRef.current = pathname;
+    currentUrlRef.current = window.location.pathname + window.location.search;
 
     if (skipNextRef.current) {
       skipNextRef.current = false;
