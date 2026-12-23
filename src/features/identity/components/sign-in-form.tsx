@@ -7,18 +7,20 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { GENERIC_ERROR_MESSAGE } from '@/lib/errors';
+import { SIGN_IN_SERVER_ERROR } from '../constants/sign-in-errors';
 import { getSafeCallbackUrl } from '../utils/safe-callback-url';
 
 export function SignInForm({ callbackUrl }: { callbackUrl?: string | null }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setPending(true);
-    setFailed(false);
+    setMessage(null);
     try {
       const result = await signIn('credentials', {
         email: String(data.get('email') ?? ''),
@@ -26,21 +28,25 @@ export function SignInForm({ callbackUrl }: { callbackUrl?: string | null }) {
         redirect: false,
       });
       if (!result || !result.ok || result.error) {
-        setFailed(true);
+        setMessage(
+          result?.error === SIGN_IN_SERVER_ERROR
+            ? GENERIC_ERROR_MESSAGE
+            : 'Email or password is incorrect.',
+        );
         setPending(false);
         return;
       }
       router.replace(getSafeCallbackUrl(callbackUrl, window.location.origin));
       router.refresh();
     } catch {
-      setFailed(true);
+      setMessage(GENERIC_ERROR_MESSAGE);
       setPending(false);
     }
   }
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
-      {failed ? <Alert variant="destructive">Email or password is incorrect.</Alert> : null}
+      {message ? <Alert variant="destructive">{message}</Alert> : null}
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required />
