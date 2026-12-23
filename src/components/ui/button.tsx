@@ -1,34 +1,63 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
+import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 const variants = {
-  default: "bg-slate-900 text-white hover:bg-slate-800",
-  outline: "border border-slate-300 bg-white text-slate-900 hover:bg-slate-100",
-  ghost: "text-slate-900 hover:bg-slate-100",
+  default: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
+  outline: "border border-input bg-card text-foreground hover:bg-muted active:bg-muted",
+  ghost: "text-foreground hover:bg-muted active:bg-muted",
+  destructive:
+    "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80",
 } as const;
 
 type ButtonProps = React.ComponentProps<"button"> & {
   variant?: keyof typeof variants;
   asChild?: boolean;
+  loading?: boolean;
 };
 
 export function Button({
   className,
   variant = "default",
   asChild = false,
+  loading = false,
+  disabled,
+  children,
   ...props
 }: ButtonProps) {
-  const Comp = asChild ? Slot : "button";
+  const classes = cn(
+    "inline-flex h-9 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:active:scale-[0.97] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50",
+    variants[variant],
+    className,
+  );
+
+  if (asChild) {
+    return (
+      <Slot
+        className={classes}
+        aria-busy={loading || undefined}
+        aria-disabled={loading || disabled || undefined}
+        disabled={disabled || loading}
+        {...props}
+      >
+        {children}
+      </Slot>
+    );
+  }
+
   return (
-    <Comp
-      className={cn(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:pointer-events-none disabled:opacity-50",
-        variants[variant],
-        className,
-      )}
+    <button
+      className={classes}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
-    />
+    >
+      {loading ? (
+        <Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
+      ) : null}
+      {children}
+    </button>
   );
 }

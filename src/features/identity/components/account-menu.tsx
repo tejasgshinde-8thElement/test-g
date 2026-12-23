@@ -16,10 +16,10 @@ export function AccountMenu({ email }: { email: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" type="button">
-          <CircleUser className="size-4" />
-          <span>{email}</span>
-          <ChevronDown className="size-4" />
+        <Button variant="ghost" type="button" className="min-w-0">
+          <CircleUser className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">{email}</span>
+          <ChevronDown className="size-4 shrink-0" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

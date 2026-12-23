@@ -1,1 +1,135 @@
 @import "tailwindcss";
+
+/* Theme tokens. Light is the default. System follows the device with CSS only: dark values
+   apply under the dark media query unless the user has picked Light (html[data-theme="light"]).
+   An explicit Dark choice (html[data-theme="dark"]) always uses the dark values. */
+:root {
+  color-scheme: light;
+  --background: #f7f8fa;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --foreground: #12151c;
+  --muted-foreground: #5a6272;
+  --border: #e4e7ed;
+  --input: #868e9e;
+  --ring: #2350d8;
+  --primary: #2350d8;
+  --primary-foreground: #ffffff;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --success: #166a3f;
+  --success-subtle: #e4f4ea;
+  --warning: #8a5200;
+  --warning-subtle: #fdf1dc;
+  --danger: #b3261e;
+  --danger-subtle: #fcebea;
+  --info: #2350d8;
+  --info-subtle: #e8eefc;
+  --shadow-popover-value: 0 4px 12px rgb(18 21 28 / 0.08), 0 1px 3px rgb(18 21 28 / 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #0e1117;
+    --card: #161a22;
+    --popover: #161a22;
+    --foreground: #eceff5;
+    --muted-foreground: #9aa3b5;
+    --border: #262c38;
+    --input: #667085;
+    --ring: #8caaff;
+    --primary: #8caaff;
+    --primary-foreground: #0b1230;
+    --destructive: #ff9a92;
+    --destructive-foreground: #331716;
+    --success: #6fd39b;
+    --success-subtle: #12291d;
+    --warning: #f0b75a;
+    --warning-subtle: #2e2210;
+    --danger: #ff9a92;
+    --danger-subtle: #331716;
+    --info: #8caaff;
+    --info-subtle: #16213d;
+    --shadow-popover-value: 0 4px 12px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0e1117;
+  --card: #161a22;
+  --popover: #161a22;
+  --foreground: #eceff5;
+  --muted-foreground: #9aa3b5;
+  --border: #262c38;
+  --input: #667085;
+  --ring: #8caaff;
+  --primary: #8caaff;
+  --primary-foreground: #0b1230;
+  --destructive: #ff9a92;
+  --destructive-foreground: #331716;
+  --success: #6fd39b;
+  --success-subtle: #12291d;
+  --warning: #f0b75a;
+  --warning-subtle: #2e2210;
+  --danger: #ff9a92;
+  --danger-subtle: #331716;
+  --info: #8caaff;
+  --info-subtle: #16213d;
+  --shadow-popover-value: 0 4px 12px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-foreground: var(--foreground);
+  --color-muted: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-popover: var(--shadow-popover-value);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --default-transition-duration: 150ms;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+}
+
+/* Nothing moves when the device asks for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::after,
+  ::before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
