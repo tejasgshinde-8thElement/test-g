@@ -1,0 +1,52 @@
+{
+  "name": "test-g",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "tsx scripts/check-env.ts",
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "prestart": "tsx scripts/check-env.ts",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "deps:check": "madge --circular --extensions ts,tsx --ts-config tsconfig.json src",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "check": "npm run typecheck && npm run lint && npm run deps:check && npm run build",
+    "postinstall": "prisma generate"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@radix-ui/react-dropdown-menu": "^2.3.1",
+    "@radix-ui/react-label": "^2.1.21",
+    "@radix-ui/react-slot": "^1.5.4",
+    "bcryptjs": "^3.0.3",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "next-auth": "^4.24.15",
+    "next-safe-action": "^8.7.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "madge": "^8.0.0",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
