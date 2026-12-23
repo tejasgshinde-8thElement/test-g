@@ -53,7 +53,7 @@ export function CheckboxGroup({
     <fieldset
       disabled={disabled}
       aria-describedby={describedBy}
-      className={cn("min-w-0 space-y-3 disabled:opacity-50", className)}
+      className={cn("min-w-0 space-y-3", className)}
     >
       <legend className="mb-3 text-sm font-medium leading-none text-foreground">{legend}</legend>
       {description ? (

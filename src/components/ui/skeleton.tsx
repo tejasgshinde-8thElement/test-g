@@ -24,7 +24,7 @@ export type LoadingRegionProps = {
 // screen readers.
 export function LoadingRegion({ label, children, className }: LoadingRegionProps) {
   return (
-    <div role="status" aria-live="polite" aria-busy="true" className={className}>
+    <div role="status" aria-live="polite" className={className}>
       <span className="sr-only">{label ?? "Loading…"}</span>
       <div aria-hidden="true">{children}</div>
     </div>

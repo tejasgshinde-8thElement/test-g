@@ -17,6 +17,7 @@ export function Checkbox({
   invalid = false,
   label,
   ref,
+  onChange,
   "aria-invalid": ariaInvalid,
   ...props
 }: CheckboxProps) {
@@ -58,6 +59,12 @@ export function Checkbox({
           !hasLabel && className,
         )}
         {...props}
+        onChange={(event) => {
+          onChange?.(event);
+          // A click clears the DOM property; put it back now. A re-render with a new prop value
+          // re-syncs it through the effect above.
+          event.currentTarget.indeterminate = indeterminate;
+        }}
       />
       <Check
         aria-hidden="true"
