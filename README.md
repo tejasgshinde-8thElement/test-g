@@ -120,5 +120,6 @@ This order is documented and followed in the code; it is not enforced by a lint 
 
 ## Notes
 
+- Read [CLAUDE.md](CLAUDE.md) first for what the app is for and the product rules that always apply.
 - Users only ever see short friendly error messages. Internal error details are logged on the server and never sent to the browser.
 - Not included yet: business search, Google Places, website details, AI sorting, images, background jobs, user management screens, password reset, deployment.
