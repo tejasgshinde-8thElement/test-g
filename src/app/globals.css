@@ -26,6 +26,7 @@
   --info: #2350d8;
   --info-subtle: #e8eefc;
   --shadow-popover-value: 0 4px 12px rgb(18 21 28 / 0.08), 0 1px 3px rgb(18 21 28 / 0.06);
+  --overlay: rgb(18 21 28 / 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -52,6 +53,7 @@
     --info: #8caaff;
     --info-subtle: #16213d;
     --shadow-popover-value: 0 4px 12px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+    --overlay: rgb(0 0 0 / 0.65);
   }
 }
 
@@ -78,6 +80,7 @@
   --info: #8caaff;
   --info-subtle: #16213d;
   --shadow-popover-value: 0 4px 12px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --overlay: rgb(0 0 0 / 0.65);
 }
 
 @theme inline {
@@ -102,6 +105,7 @@
   --color-danger-subtle: var(--danger-subtle);
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
+  --color-overlay: var(--overlay);
 
   --radius-control: 8px;
   --radius-card: 12px;
@@ -123,6 +127,43 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/* Shared motion. List items appear with one small motion that never delays reading or use. */
+@keyframes appear {
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-appear {
+  animation: appear 160ms ease-out both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes progress-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@utility animate-progress-indeterminate {
+  animation: progress-indeterminate 1.5s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 
